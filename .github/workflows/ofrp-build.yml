@@ -37,7 +37,7 @@ on:
       BUILD_JOBS:
         description: 'Число параллельных задач при сборке (-jN). Начните с 2, поднимайте при запасе памяти'
         required: false
-        default: '2'
+        default: '5'
       
 jobs:
   build:
