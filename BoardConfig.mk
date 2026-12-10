@@ -73,12 +73,12 @@ TW_CUSTOM_CPU_TEMP_PATH := /sys/class/thermal/thermal_zone46/temp
 # qseecomd needs for decryption on 6.6 and which only lives on vendor_dlkm,
 # and the 6.6 charger module name. Names a kernel does not have are skipped.
 TW_LOAD_VENDOR_MODULES := "adsp_loader_dlkm.ko rproc_qcom_common.ko q6_dlkm.ko qcom_q6v5.ko \
-qcom_q6v5_pas.ko qcom_esoc.ko qcom_sysmon.ko goodix_core.ko goodix_fod.ko \
-goodix_health.ko goodix_3626.ko focaltech_fts.ko focaltech_touch.ko fts_touch_spi.ko \
-aw882xx_dlkm.ko leds-qpnp-vibrator-ldo.ko qcom-hv-haptics.ko qti_battery_charger.ko \
+qcom_q6v5_pas.ko qcom_esoc.ko qcom_sysmon.ko goodix_core.ko \
+focaltech_fts.ko fts_touch_spi.ko \
+aw882xx_dlkm.ko leds-qpnp-vibrator-ldo.ko qcom-hv-haptics.ko \
 qti_battery_charger_main.ko xiaomi_touch.ko hwmon.ko cnss_prealloc.ko cnss_utils.ko \
-cnss_nl.ko mi_cnss_statistic.ko cnss_plat_ipc_qmi_svc.ko wlan_firmware_service.ko \
-cnss2.ko qca_cld3_qca6490.ko qseecom_dlkm.ko"
+cnss_nl.ko cnss_plat_ipc_qmi_svc.ko wlan_firmware_service.ko \
+cnss2.ko qca_cld3_qca6490.ko qca_cld3_qca6750.ko qseecom_dlkm.ko aw862xx_haptic.ko aw8697-haptic.ko"
 
 # -------- from lineage DT -------------
 # we're qcom
@@ -110,5 +110,5 @@ BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/
 BOARD_RECOVERY_IMAGE_PREPARE += sed -i 's/seclabel u:r:hal_fastboot_default:s0/seclabel u:r:recovery:s0/' \
     $(TARGET_RECOVERY_ROOT_OUT)/system/etc/init/android.hardware.fastboot-service.example_recovery.rc;
 
-TW_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_utils.ko icnss2.ko rmnet_perf.ko rmnet_shs.ko rmnet_aps.ko rmnet_offload.ko rmnet_perf_tether.ko rmnet_wlan.ko rmnet_core.ko rmnet_ctl.ko cfg80211.ko gsim.ko ipam.ko qca_cld3_adrastea.ko"
+TW_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_utils.ko icnss2.ko rmnet_perf.ko rmnet_shs.ko rmnet_aps.ko rmnet_offload.ko rmnet_perf_tether.ko rmnet_wlan.ko rmnet_core.ko rmnet_ctl.ko cfg80211.ko gsim.ko ipam.ko qca_cld3_qca6750.ko qca_cld3_qca6490.ko" 
 #
