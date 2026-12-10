@@ -1,166 +1,67 @@
 #
-# Copyright (C) 2023 The Android Open Source Project
-# Copyright (C) 2023 SebaUbuntu's TWRP device tree generator
+#	This file is part of the OrangeFox Recovery Project
+# 	Copyright (C) 2024-2026 The OrangeFox Recovery Project
 #
-# SPDX-License-Identifier: Apache-2.0
+#	OrangeFox is free software: you can redistribute it and/or modify
+#	it under the terms of the GNU General Public License as published by
+#	the Free Software Foundation, either version 3 of the License, or
+#	any later version.
 #
-LOCAL_PATH := device/xiaomi/ziyi
-DEVICE_PATH := device/xiaomi/ziyi
+#	OrangeFox is distributed in the hope that it will be useful,
+#	but WITHOUT ANY WARRANTY; without even the implied warranty of
+#	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#	GNU General Public License for more details.
+#
+# 	This software is released under GPL version 3 or any later version.
+#	See <http://www.gnu.org/licenses/>.
+#
+# 	Please maintain this if you use this script or any part of it
+#
 
-# Configure Virtual A/B
-$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
+# include (not inherit-product) the common settings - works better with device-specific files
+-include $(COMMON_PATH)/device-common.mk
+
+TW_DEFAULT_LANGUAGE     := en
+TW_USE_TOOLBOX          := true
+TW_INCLUDE_NTFS_3G      := true
+TW_INCLUDE_REPACKTOOLS  := true
+TW_INCLUDE_LIBRESETPROP := true
+TW_EXTRA_LANGUAGES      := true
+TW_EXCLUDE_APEX         := true
+TW_INCLUDE_FASTBOOTD    := true
+TW_INCLUDE_ZSTD		:= true
+
+# fastbootd needs a registered HAL service. The common tree ships a HIDL
+# implementation library without a service to register it.
+PRODUCT_PACKAGES := $(filter-out android.hardware.fastboot@1.1-impl-mock,$(PRODUCT_PACKAGES))
+PRODUCT_PACKAGES += android.hardware.fastboot-service.example_recovery
+
+# libmtp matches the default 18D1:D001 as an MTP device. Use the Android
+# ADB-only PID for the initial recovery connection and for sideload.
+PRODUCT_VENDOR_PROPERTIES += ro.recovery.usb.adb.pid=4EE7
+
+# OEM otacert
+PRODUCT_EXTRA_RECOVERY_KEYS += \
+    vendor/recovery/security/miui
 
 # Enable updating of APEXes
 $(call inherit-product, $(SRC_TARGET_DIR)/product/updatable_apex.mk)
 
-# The app "/system/bin/bootctl" doesn't currently exist in custom recoveries, so running it currently does nothing. So we added this.
-RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/bootctl
+# Enable virtual A/B OTA
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 
-# Configure gsi_keys.mk
-$(call inherit-product, $(SRC_TARGET_DIR)/product/gsi_keys.mk)
+# clear this, so that the device-specifc recovery/root/ folder is included automatically by the build system
+# requires including, rather than inheriting the common settings
+TARGET_RECOVERY_DEVICE_DIRS :=
 
-# Configure emulated_storage.mk
-$(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
+# copy recovery/root/ from the common directory
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(COMMON_PATH)/twrp/recovery/root/,$(TARGET_COPY_OUT_RECOVERY)/root/)
 
-# OTA Assert
-TARGET_OTA_ASSERT_DEVICE := ziyi, ziyigl
+# copy recovery/root/ from the device directory (if it exists)
+PRODUCT_COPY_FILES += \
+    $(call find-copy-subdir-files,*,$(DEVICE_PATH)/recovery/root/,$(TARGET_COPY_OUT_RECOVERY)/root/)
 
-#PRODUCT_PACKAGES += \
-#    android.hardware.boot@1.2-impl-qti.recovery \
-
-# Crypto
-PRODUCT_PACKAGES += \
-    qcom_decrypt \
-    qcom_decrypt_fbe
-
-# FastbootD support
-PRODUCT_PACKAGES += \
-    android.hardware.fastboot@1.1-impl-mock \
-    fastbootd
-
-# Update engine
-PRODUCT_PACKAGES += \
-    update_engine \
-    update_engine_sideload \
-    update_verifier
-
-PRODUCT_PACKAGES_DEBUG += \
-    update_engine_client
-
-PRODUCT_PACKAGES += \
-    otapreopt_script \
-    checkpoint_gc
-
-# API
-PRODUCT_SHIPPING_API_LEVEL  := 31
-PRODUCT_TARGET_VNDK_VERSION := 31
-
-# Dynamic partitions
-PRODUCT_USE_DYNAMIC_PARTITIONS := true
-PRODUCT_BUILD_SUPER_PARTITION  := false
-
-# Virtual A/B
-AB_OTA_UPDATER := true
-AB_OTA_PARTITIONS += \
-    boot \
-    dtbo \
-    odm \
-    product \
-    recovery \
-    system \
-    system_ext \
-    vbmeta \
-    vbmeta_system \
-    vendor \
-    vendor_boot \
-    vendor_dlkm
-
-AB_OTA_POSTINSTALL_CONFIG += \
-    RUN_POSTINSTALL_system=true \
-    POSTINSTALL_PATH_system=system/bin/otapreopt_script \
-    FILESYSTEM_TYPE_system=erofs \
-    POSTINSTALL_OPTIONAL_system=true
-
-AB_OTA_POSTINSTALL_CONFIG += \
-    RUN_POSTINSTALL_vendor=true \
-    POSTINSTALL_PATH_vendor=bin/checkpoint_gc \
-    FILESYSTEM_TYPE_vendor=erofs \
-    POSTINSTALL_OPTIONAL_vendor=true
-
-# Soong namespaces
-PRODUCT_SOONG_NAMESPACES += \
-	$(DEVICE_PATH) \
-	vendor/qcom/opensource/commonsys-intf/display
-
-# TWRP - Specifics
-TW_THEME                := portrait_hdpi
-TW_DEFAULT_LANGUAGE     := ru
-TW_USE_TOOLBOX          := true
-TW_INCLUDE_NTFS_3G      := true
-TW_INCLUDE_FUSE_EXFAT   := true
-TW_INCLUDE_FUSE_NTFS    := true
-TW_INCLUDE_REPACKTOOLS  := true
-TW_INCLUDE_RESETPROP    := true
-TW_INCLUDE_LIBRESETPROP := true
-TW_MAX_BRIGHTNESS       := 2047
-TW_EXTRA_LANGUAGES      := true
-TW_DEFAULT_BRIGHTNESS   := 204
-TW_EXCLUDE_APEX         := true
-TW_EXCLUDE_TWRPAPP      := true
-TW_INCLUDE_FASTBOOTD    := true
-TWRP_INCLUDE_LOGCAT     := true
-TW_INCLUDE_PYTHON       := true
-
-# TWRP notch offsets
-#TW_Y_OFFSET := 99
-#TW_H_OFFSET := -99
-
-# Set panel refresh rate to 90 Hertz for smoother experience
-# Possible supported frequencies: 30, 60, 90, 120
-TW_FRAMERATE := 120
-
-# Blacklist Goodix fingerprint. There's no reason to include this input in recovery
-TW_INPUT_BLACKLIST := "uinput-goodix"
-
-TW_CUSTOM_CPU_TEMP_PATH := "/sys/devices/virtual/thermal/thermal_zone50/temp"
-TW_BRIGHTNESS_PATH      := "/sys/class/backlight/panel0-backlight/brightness"
-TW_LOAD_VENDOR_MODULES  += "synaptics_tcm_core_module.ko"
-
-TW_EXCLUDE_DEFAULT_USB_INIT            := true
-TW_USE_SERIALNO_PROPERTY_FOR_DEVICE_ID := true
-
-TW_SUPPORT_INPUT_AIDL_HAPTICS          := true
-TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME   := "IVibrator/vibratorfeature"
-TW_SUPPORT_INPUT_AIDL_HAPTICS_FIX_OFF  := true
-
-# TWRP - Crypto
-TW_INCLUDE_CRYPTO               := true
-TW_INCLUDE_CRYPTO_FBE           := true
-TW_INCLUDE_FBE_METADATA_DECRYPT := true
-TW_FORCE_KEYMASTER_VER          := true
-BOARD_USES_QCOM_FBE_DECRYPTION  := true
-PLATFORM_VERSION                := 99.87.36
-PLATFORM_VERSION_LAST_STABLE    := $(PLATFORM_VERSION)
-PLATFORM_SECURITY_PATCH         := 2127-12-31
-VENDOR_SECURITY_PATCH           := $(PLATFORM_SECURITY_PATCH)
-BOOT_SECURITY_PATCH             := $(PLATFORM_SECURITY_PATCH)
-
-#TWRP Configuration
-TW_INCLUDE_RESETPROP        := true
-TW_NO_FLASH_CURRENT_TWRP    := true
-RECOVERY_SDCARD_ON_DATA     := true
-TW_NO_EXFAT_FUSE            := true
-TW_HAS_EDL_MODE             := true
-TW_BACKUP_EXCLUSIONS        := /data/fonts
-#TW_LOAD_VENDOR_BOOT_MODULES := true
-TW_NO_SCREEN_BLANK          := true
-
-# A/B related packages
-ENABLE_AB := true
-ENABLE_VIRTUAL_AB := true
-
-# otacert
-PRODUCT_EXTRA_RECOVERY_KEYS += \
-    $(DEVICE_PATH)/security/releasekey
-
-BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
+# some OrangeFox-specific settings
+$(call inherit-product, $(DEVICE_PATH)/fox_ziyi.mk)
+#

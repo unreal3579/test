@@ -1,124 +1,114 @@
 #
-# Copyright (C) 2023 The Android Open Source Project
-# Copyright (C) 2023 SebaUbuntu's TWRP device tree generator
+# Copyright 2017 The Android Open Source Project
 #
-# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2024-2026 The OrangeFox Recovery Project
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 #
 
-DEVICE_PATH := device/xiaomi/ziyi
+# This contains the module build definitions for the hardware-specific
+# components for this device.
+#
+# As much as possible, those components should be built unconditionally,
+# with device-specific names to avoid collisions, to avoid device-specific
+# bitrot and build breakages. Building a component unconditionally does
+# *not* include it on all devices, so it is safe even with hardware-specific
+# components.
 
-# Architecture
-TARGET_ARCH                := arm64
-TARGET_ARCH_VARIANT        := armv8-a
-TARGET_CPU_ABI             := arm64-v8a
-TARGET_CPU_ABI2            := 
-TARGET_CPU_VARIANT         := generic
-TARGET_CPU_VARIANT_RUNTIME := kryo300
-
-TARGET_2ND_ARCH            := arm
-TARGET_2ND_ARCH_VARIANT    := armv7-a-neon
-TARGET_2ND_CPU_ABI         := armeabi-v7a
-TARGET_2ND_CPU_ABI2        := armeabi
-TARGET_2ND_CPU_VARIANT     := generic
-TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a75
-
-# Bootloader
-TARGET_NO_BOOTLOADER          := false
-TARGET_BOOTLOADER_BOARD_NAME  := taro
-TARGET_USES_UEFI              := true
-
-# Platform
-TARGET_BOARD_PLATFORM         := taro
-TARGET_BOARD_PLATFORM_GPU     := qcom-adreno644											   
-BOARD_USES_QCOM_HARDWARE      := true
-QCOM_BOARD_PLATFORMS          += taro
-TARGET_BOARD_PLATFORM         := taro
-PRODUCT_PLATFORM              := taro
-
-# Kernel
-BOARD_KERNEL_PAGESIZE       := 4096
-TARGET_KERNEL_ARCH          := arm64
-TARGET_KERNEL_HEADER_ARCH   := arm64
-BOARD_KERNEL_IMAGE_NAME     := Image
-BOARD_BOOT_HEADER_VERSION   := 4
-TARGET_KERNEL_CLANG_COMPILE := true
-TARGET_PREBUILT_KERNEL      := $(DEVICE_PATH)/prebuilt/kernel
-BOARD_MKBOOTIMG_ARGS        += --header_version $(BOARD_BOOT_HEADER_VERSION)
-BOARD_MKBOOTIMG_ARGS        += --pagesize $(BOARD_KERNEL_PAGESIZE)
-
-# GSI && GKI
-BOARD_USES_GENERIC_KERNEL_IMAGE          := true
-BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE := true
-
-
-# Use LZ4 Ramdisk compression instead of GZIP
-BOARD_RAMDISK_USE_LZ4 := true
-
-# Power
-ENABLE_CPUSETS    := true
-ENABLE_SCHEDBOOST := true
-
-# Verified Boot
-BOARD_AVB_ENABLE := true
-BOARD_AVB_VBMETA_SYSTEM := system system_ext product
-BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
-BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 1
-
-# Allow for building with minimal manifest
-ALLOW_MISSING_DEPENDENCIES := true
-BUILD_BROKEN_USES_NETWORK := true
-BUILD_BROKEN_DUP_RULES := true
-BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
-BUILD_BROKEN_MISSING_REQUIRED_MODULES := true
-
-# VNDK Treble
-BOARD_VNDK_VERSION := current
-
-# Partitions
-BOARD_FLASH_BLOCK_SIZE                    := 262144
-BOARD_RECOVERYIMAGE_PARTITION_SIZE        := 104857600
-BOARD_DTBOIMG_PARTITION_SIZE              := 25165824
-BOARD_BOOTIMAGE_PARTITION_SIZE            := 201326592
-BOARD_KERNEL-GKI_BOOTIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
-BOARD_USERDATAIMAGE_PARTITION_SIZE        := 239033364480
-BOARD_PERSISTIMAGE_PARTITION_SIZE         := 67108864
-BOARD_METADATAIMAGE_PARTITION_SIZE        := 16777216
-BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE     := 100663296
-
-BOARD_USES_METADATA_PARTITION := true
-BOARD_USES_VENDOR_DLKMIMAGE   := true
-BOARD_USES_SYSTEM_EXTIMAGE    := true
-
-# Dynamic Partitions
-BOARD_SUPER_PARTITION_SIZE        := 9126805504
-BOARD_SUPER_PARTITION_GROUPS      := qti_dynamic_partitions
-BOARD_QTI_DYNAMIC_PARTITIONS_SIZE := 9122611200
-BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST += \
-	system \
-	system_ext \
-	product \
-	vendor \
-	vendor_dlkm \
-	odm
-
-BOARD_PARTITION_LIST := $(call to-upper, $(BOARD_QTI_DYNAMIC_PARTITIONS_PARTITION_LIST))
-$(foreach p, $(BOARD_PARTITION_LIST), $(eval BOARD_$(p)IMAGE_FILE_SYSTEM_TYPE := erofs))
-$(foreach p, $(BOARD_PARTITION_LIST), $(eval TARGET_COPY_OUT_$(p) := $(call to-lower, $(p))))
-
-# Filesystems
-TARGET_USERIMAGES_USE_EXT4           := true
-TARGET_USERIMAGES_USE_F2FS           := true
-TARGET_USES_MKE2FS                   := true
-BOARD_HAS_LARGE_FILESYSTEM           := true
-BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
-
-# System Properties
-TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
+# Inherit from common
+-include $(COMMON_PATH)/BoardConfigCommon.mk
 
 # Recovery
-TARGET_RECOVERY_PIXEL_FORMAT := "RGBX_8888"
+TARGET_OTA_ASSERT_DEVICE := ziyi
+
+# TWRP specific build flags
+TW_FRAMERATE := 120
+
+# Vibrator
+FIXED_HAPTICS := 1
+ifeq ($(FIXED_HAPTICS),1)
+  TW_SUPPORT_INPUT_AIDL_HAPTICS := true
+  TW_SUPPORT_INPUT_AIDL_HAPTICS_FIX_OFF := true
+  TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/default"
+else
+   TW_NO_HAPTICS := true
+endif
+
+TARGET_RECOVERY_DEVICE_MODULES += libexpat
+RECOVERY_LIBRARY_SOURCE_FILES += $(TARGET_OUT_SHARED_LIBRARIES)/libexpat.so
+
+# default brightness
+TW_DEFAULT_BRIGHTNESS := 1023
+
+# max brightness
+TW_MAX_BRIGHTNESS := 3071
+
+# enable screen blanking (disable this if some touch panels misbehave)
+TW_NO_SCREEN_BLANK := true
+
+# device-specific system/vendor props
+TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
+TARGET_VENDOR_PROP += $(DEVICE_PATH)/vendor.prop
+
+# device-specific fstab
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/system/etc/recovery.fstab
-TARGET_RECOVERY_QCOM_RTC_FIX := true
-TARGET_USES_LOGD := true
+
+# kernel
+TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
+
+# custom cpu temperature path
+TW_CUSTOM_CPU_TEMP_PATH := /sys/class/thermal/thermal_zone46/temp
+
+# Kernel 5.10 and 6.6: the sm84xx-common list, plus qseecom_dlkm, which
+# qseecomd needs for decryption on 6.6 and which only lives on vendor_dlkm,
+# and the 6.6 charger module name. Names a kernel does not have are skipped.
+TW_LOAD_VENDOR_MODULES := "adsp_loader_dlkm.ko rproc_qcom_common.ko q6_dlkm.ko qcom_q6v5.ko \
+qcom_q6v5_pas.ko qcom_esoc.ko qcom_sysmon.ko goodix_core.ko goodix_fod.ko \
+goodix_health.ko goodix_3626.ko focaltech_fts.ko focaltech_touch.ko fts_touch_spi.ko \
+aw882xx_dlkm.ko leds-qpnp-vibrator-ldo.ko qcom-hv-haptics.ko qti_battery_charger.ko \
+qti_battery_charger_main.ko xiaomi_touch.ko hwmon.ko cnss_prealloc.ko cnss_utils.ko \
+cnss_nl.ko mi_cnss_statistic.ko cnss_plat_ipc_qmi_svc.ko wlan_firmware_service.ko \
+cnss2.ko qca_cld3_qca6490.ko qseecom_dlkm.ko"
+
+# -------- from lineage DT -------------
+# we're qcom
+BOARD_USES_QCOM_HARDWARE := true
+
+BOARD_USES_GENERIC_KERNEL_IMAGE := true
+
+TW_USE_LEGACY_BATTERY_SERVICES := true
+
+TARGET_RECOVERY_DEVICE_MODULES += android.hardware.security.keymint-V1-ndk
+RECOVERY_LIBRARY_SOURCE_FILES += $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.keymint-V1-ndk.so
+BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/system/lib64; ln -sf android.hardware.security.keymint-V1-ndk.so $(TARGET_RECOVERY_ROOT_OUT)/system/lib64/android.hardware.security.keymint-V1-ndk_platform.so; ln -sf android.hardware.security.secureclock-V1-ndk.so $(TARGET_RECOVERY_ROOT_OUT)/system/lib64/android.hardware.security.secureclock-V1-ndk_platform.so; ln -sf android.hardware.security.sharedsecret-V1-ndk.so $(TARGET_RECOVERY_ROOT_OUT)/system/lib64/android.hardware.security.sharedsecret-V1-ndk_platform.so;
+# sm84xx-common's twrp/recovery/root is copied AFTER ours (deferred inherit-product
+# appends $(COMMON_PATH)/twrp last in TARGET_RECOVERY_DEVICE_DIRS), so its outdated
+# keymint .rc overwrites our fixed one. Re-copy ours at recipe time (runs after the
+# recovery-root copy) so the keymint HAL starts with rkp-V3 LD_PRELOAD and decryption works.
+BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/etc/init/android.hardware.security.keymint-service-qti.rc $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/init/android.hardware.security.keymint-service-qti.rc;
+
+# Keep ziyi's USB setup even when the common ramdisk overlay is copied last.
+BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/init.recovery.usb.rc $(TARGET_RECOVERY_ROOT_OUT)/init.recovery.usb.rc;
+
+# Soong installs the example HAL's device manifest fragment under system/ in
+# recovery. Put it with the other device fragments for servicemanager.
+BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/vintf/manifest; \
+    mv -f $(TARGET_RECOVERY_ROOT_OUT)/system/etc/vintf/manifest/android.hardware.fastboot-service.example.xml $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/vintf/manifest/;
+
+# Recovery runs servicemanager in the recovery domain. Use the same domain for
+# this recovery-only HAL so it can register with that service manager.
+BOARD_RECOVERY_IMAGE_PREPARE += sed -i 's/seclabel u:r:hal_fastboot_default:s0/seclabel u:r:recovery:s0/' \
+    $(TARGET_RECOVERY_ROOT_OUT)/system/etc/init/android.hardware.fastboot-service.example_recovery.rc;
+
+TW_POST_DECRYPT_MODULES := "cnss_prealloc.ko cnss_nl.ko wlan_firmware_service.ko cnss_utils.ko icnss2.ko rmnet_perf.ko rmnet_shs.ko rmnet_aps.ko rmnet_offload.ko rmnet_perf_tether.ko rmnet_wlan.ko rmnet_core.ko rmnet_ctl.ko cfg80211.ko gsim.ko ipam.ko qca_cld3_adrastea.ko"
+#
