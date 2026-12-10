@@ -174,16 +174,8 @@ jobs:
     - name: Building recovery
       run: |
         set +e
-
-        echo "== SHELL INFO =="
-        echo "BASH=$BASH"
-        echo "SHELL=$SHELL"
-        echo "BASH_VERSION=$BASH_VERSION"
-        ps -p $$ -o args=
-
-        echo "== ENVSETUP =="
+        export FOX_BUILD_DEVICE=ziyi
         source build/envsetup.sh
-
         set -e
         export ALLOW_MISSING_DEPENDENCIES=true
         export GOGC=50 GOMEMLIMIT=10GiB
