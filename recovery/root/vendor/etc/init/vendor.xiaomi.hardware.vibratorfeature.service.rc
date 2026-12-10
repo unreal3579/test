@@ -41,8 +41,11 @@ on fs
     chown system system /sys/bus/i2c/drivers/awinic_haptic/5-005a/custom_wave
     chown system system /sys/bus/i2c/drivers/awinic_haptic/6-005a/custom_wave
 
-service vibratorfeature-hal-service /system/bin/vendor.xiaomi.hardware.vibratorfeature.service
+service vibratorfeature-hal-service /vendor/bin/hw/vendor.xiaomi.hardware.vibratorfeature.service
     class hal
-    user system
-    group system input
+    user root
+    group root input
     onrestart restart vibratorfeature
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64:/sbin
+    disabled
+    seclabel u:r:recovery:s0

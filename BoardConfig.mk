@@ -37,9 +37,9 @@ TW_FRAMERATE := 120
 # Vibrator
 FIXED_HAPTICS := 1
 ifeq ($(FIXED_HAPTICS),1)
-  TW_SUPPORT_INPUT_AIDL_HAPTICS := true
-  TW_SUPPORT_INPUT_AIDL_HAPTICS_FIX_OFF := true
-  TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME := "IVibrator/default"
+TW_SUPPORT_INPUT_AIDL_HAPTICS          := true
+TW_SUPPORT_INPUT_AIDL_HAPTICS_FQNAME   := "IVibrator/vibratorfeature"
+TW_SUPPORT_INPUT_AIDL_HAPTICS_FIX_OFF  := true
 else
    TW_NO_HAPTICS := true
 endif
@@ -96,6 +96,8 @@ BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/system/lib6
 # keymint .rc overwrites our fixed one. Re-copy ours at recipe time (runs after the
 # recovery-root copy) so the keymint HAL starts with rkp-V3 LD_PRELOAD and decryption works.
 BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/etc/init/android.hardware.security.keymint-service-qti.rc $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/init/android.hardware.security.keymint-service-qti.rc;
+
+# 
 
 # Keep ziyi's USB setup even when the common ramdisk overlay is copied last.
 BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/init.recovery.usb.rc $(TARGET_RECOVERY_ROOT_OUT)/init.recovery.usb.rc;
