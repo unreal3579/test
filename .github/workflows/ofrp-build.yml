@@ -234,7 +234,6 @@ jobs:
       TEST_TELEGRAM_CHAT_ID: ${{ secrets.TEST_TELEGRAM_CHAT_ID }}
       TEST_TELEGRAM_THREAD_ID: ${{ secrets.TEST_TELEGRAM_THREAD_ID }}
 
-  
   notify_failure:
     name: Notify about failed build
     needs: build
