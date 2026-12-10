@@ -233,3 +233,34 @@ jobs:
 
       TEST_TELEGRAM_CHAT_ID: ${{ secrets.TEST_TELEGRAM_CHAT_ID }}
       TEST_TELEGRAM_THREAD_ID: ${{ secrets.TEST_TELEGRAM_THREAD_ID }}
+
+  
+  notify_failure:
+    name: Notify about failed build
+    needs: build
+    if: always() && needs.build.result == 'failure'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Send Telegram notification
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: '645413702'
+          DEVICE: ${{ github.event.inputs.DEVICE_NAME }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          MESSAGE="❌ OrangeFox build failed!
+
+          📱 Device: ${DEVICE}
+          🌿 Branch: ${BRANCH}
+          🔢 Run: ${RUN_ID}
+
+          📋 <a href=\"${RUN_URL}\">View build logs</a>"
+
+          curl -fsS -X POST \
+            "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            -d "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${MESSAGE}" \
+            -d "parse_mode=HTML"
