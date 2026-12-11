@@ -178,7 +178,8 @@ jobs:
         source build/envsetup.sh
         set -e
         export ALLOW_MISSING_DEPENDENCIES=true
-        export GOGC=50 GOMEMLIMIT=10GiB
+        #export GOGC=50 GOMEMLIMIT=10GiB
+        unset GOGC GOMEMLIMIT
         # -k 0: не останавливаться на первой ошибке, собрать все ошибки за один прогон
         export NINJA_ARGS="-k 0"
         echo "== раннер =="; lscpu | grep -E "Model name|^CPU\(s\)"; uname -r; nproc; free -m | sed -n 1,3p
@@ -189,7 +190,8 @@ jobs:
         echo "========== $(date +%T) =========="
 
         echo "--- RAM / SWAP ---"
-        free -m
+        echo "--- $(date +%T) ---"
+        free -h
 
         echo "--- MEMORY PRESSURE ---"
         cat /proc/pressure/memory
@@ -201,12 +203,12 @@ jobs:
         cat /proc/vmstat | grep -E 'oom_kill|pgmajfault'
 
         echo "--- TOP MEMORY PROCESSES ---"
-        ps -eo pid,comm,rss,%mem,%cpu --sort=-rss | head -15
+        ps -eo pid,comm,rss,%mem,%cpu --sort=-rss | head -12
 
         echo "--- ZRAM ---"
         zramctl
 
-        sleep 300
+        sleep 30
         done
         ) &
 
