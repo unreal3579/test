@@ -35,9 +35,9 @@ on:
         required: false
         default: 'hardware/qcom-caf/bootctrl https://github.com/LineageOS/android_hardware_qcom_bootctrl lineage-23.0-caf;vendor/qcom/opensource/healthd-ext https://github.com/LineageOS/android_vendor_qcom_opensource_healthd-ext lineage-23.0'
       BUILD_JOBS:
-        description: 'Число параллельных задач при сборке (-jN). Начните с 2, поднимайте при запасе памяти'
+        description: 'Число параллельных задач при сборке (-jN)'
         required: false
-        default: '5'
+        default: '4'
       
 jobs:
   build:
@@ -182,8 +182,28 @@ jobs:
         # -k 0: не останавливаться на первой ошибке, собрать все ошибки за один прогон
         export NINJA_ARGS="-k 0"
         echo "== раннер =="; lscpu | grep -E "Model name|^CPU\(s\)"; uname -r; nproc; free -m | sed -n 1,3p
-        # Монитор памяти раз в 5 минут (видно пик при -jN и работу zram/swap)
-        ( while true; do date +%T; free -m | sed -n 2,3p; sleep 300; done ) &
+        # Мониторинг ресурсов раз в 5 минут
+        (
+        while true; do
+        echo
+        echo "========== $(date +%T) =========="
+
+        echo "--- RAM / SWAP ---"
+        free -m
+
+        echo "--- MEMORY PRESSURE ---"
+        cat /proc/pressure/memory
+
+        echo "--- CPU PRESSURE ---"
+        cat /proc/pressure/cpu
+
+        echo "--- OOM EVENTS ---"
+        cat /proc/vmstat | grep -E 'oom_kill|pgmajfault'
+
+        sleep 300
+        done
+        ) &
+
         SECONDS=0
         lunch ${{ github.event.inputs.MAKEFILE_NAME }}-bp2a-eng
         # -jN из параметра BUILD_JOBS (было -j1 как у piano: экономит память)
