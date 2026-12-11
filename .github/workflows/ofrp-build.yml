@@ -200,6 +200,12 @@ jobs:
         echo "--- OOM EVENTS ---"
         cat /proc/vmstat | grep -E 'oom_kill|pgmajfault'
 
+        echo "--- TOP MEMORY PROCESSES ---"
+        ps -eo pid,comm,rss,%mem,%cpu --sort=-rss | head -15
+
+        echo "--- ZRAM ---"
+        zramctl
+
         sleep 300
         done
         ) &
