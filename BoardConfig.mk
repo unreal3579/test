@@ -97,8 +97,6 @@ BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/system/lib6
 # recovery-root copy) so the keymint HAL starts with rkp-V3 LD_PRELOAD and decryption works.
 BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/vendor/etc/init/android.hardware.security.keymint-service-qti.rc $(TARGET_RECOVERY_ROOT_OUT)/vendor/etc/init/android.hardware.security.keymint-service-qti.rc;
 
-# 
-
 # Keep ziyi's USB setup even when the common ramdisk overlay is copied last.
 BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(DEVICE_PATH)/recovery/root/init.recovery.usb.rc $(TARGET_RECOVERY_ROOT_OUT)/init.recovery.usb.rc;
 
