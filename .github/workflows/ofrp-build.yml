@@ -178,8 +178,8 @@ jobs:
         source build/envsetup.sh
         set -e
         export ALLOW_MISSING_DEPENDENCIES=true
-        #export GOGC=50 GOMEMLIMIT=10GiB
-        unset GOGC GOMEMLIMIT
+        export GOGC=50 GOMEMLIMIT=10GiB
+        #unset GOGC GOMEMLIMIT
         # -k 0: не останавливаться на первой ошибке, собрать все ошибки за один прогон
         export NINJA_ARGS="-k 0"
         echo "== раннер =="; lscpu | grep -E "Model name|^CPU\(s\)"; uname -r; nproc; free -m | sed -n 1,3p
