@@ -30,14 +30,10 @@ on:
         type: choice
         options:
         - 'recovery'
-      EXTRA_REPOS:
-        description: 'Доп. репозитории: "путь URL ветка;путь URL ветка" (по умолчанию bootctrl и healthd-ext для taro/ziyi)'
-        required: false
-        default: 'hardware/qcom-caf/bootctrl https://github.com/LineageOS/android_hardware_qcom_bootctrl lineage-23.0-caf;vendor/qcom/opensource/healthd-ext https://github.com/LineageOS/android_vendor_qcom_opensource_healthd-ext lineage-23.0'
       BUILD_JOBS:
         description: 'Число параллельных задач при сборке (-jN)'
         required: false
-        default: '4'
+        default: '1'
       
 jobs:
   build:
@@ -120,19 +116,6 @@ jobs:
       run: |
         repo sync -j$(nproc --all) --no-tags --current-branch
       working-directory: workspace
-
-    # Репозитории вне манифеста (bootctrl, gpt-utils и т.п.): "путь URL [ветка]", разделитель между записями ";"
-    - name: Clone extra repos
-      if: github.event.inputs.EXTRA_REPOS != ''
-      run: |
-        echo "${{ github.event.inputs.EXTRA_REPOS }}" | tr ';' '\n' | while read -r path url branch; do
-          [ -z "$path" ] && continue
-          echo "== $path <- $url ${branch:-(ветка по умолчанию)}"
-          rm -rf "$path"
-          git clone --depth=1 ${branch:+-b "$branch"} "$url" "$path"
-          git -C "$path" log -1 --format='   %h %ad %s' --date=short
-        done
-      working-directory: ${{ steps.pwd.outputs.workspace-folder }}
 
     - name: Set Swap Space
       uses: pierotofy/set-swap-space@master
