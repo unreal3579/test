@@ -20,7 +20,7 @@
 
 # screen settings
 OF_SCREEN_H := 2400
-OF_STATUS_H := 100
+OF_STATUS_H := 99
 OF_HIDE_NOTCH := 1
 OF_STATUS_INDENT_LEFT := 56
 OF_STATUS_INDENT_RIGHT := 48
@@ -84,3 +84,5 @@ ifneq ($(FOX_WLAN_BUILD),1)
    OF_WLAN_AP :=
 endif
 #
+OF_MAINTAINER := unreal3579
+FOX_VARIANT := ziyi

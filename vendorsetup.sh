@@ -23,7 +23,7 @@ FDEVICE="ziyi"
 THIS_DEVICE="${FOX_BUILD_DEVICE}"
 
 fetch_sm84xx_common_repo() {
-	local URL=git@gitlab.com:OrangeFox/device/sm84xx-common.git;
+	local URL=https://gitlab.com/OrangeFox/device/sm84xx-common.git;
 	local common=device/xiaomi/sm84xx-common;
 
 	if [ ! -d $common ]; then
@@ -54,7 +54,7 @@ if [ -z "$1" -a -z "$FOX_BUILD_DEVICE" ]; then
    fox_get_target_device
 fi
 
-if [ "$1" = "$FDEVICE" ] || [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
+if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 	if [ -z "$THIS_DEVICE" ]; then
 		echo "ERROR! This script requires bash. Run '/bin/bash' and build again."
 		exit 1
